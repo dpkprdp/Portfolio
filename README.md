@@ -1,6 +1,6 @@
 # AI-Powered Request-to-Ticket Translator
 
-Transforming raw, unstructured user requests — Slack messages, support tickets, and customer complaints — into structured, engineering-ready Jira tickets.
+Transforming raw, unstructured user requests, Slack messages, support tickets, and customer complaints into structured, engineering ready Jira tickets.
 
 ## Problem
 
