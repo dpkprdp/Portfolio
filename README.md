@@ -1,143 +1,63 @@
-# Hi there 👋
+# AI-Powered Request-to-Ticket Translator
 
-I'm **Deepak Pradeep**, a Product Management and AI professional with 4+ years of experience building AI-powered enterprise solutions at **Sprinklr** and **Amazon**.
+Transforming raw, unstructured user requests — Slack messages, support tickets, and customer complaints — into structured, engineering-ready Jira tickets.
 
-I specialize in translating customer problems into scalable product solutions by combining product strategy, data analytics, stakeholder management, and AI. Passionate about building products that improve customer experience through data-driven decision making.
+## Problem
 
-<a href="https://www.linkedin.com/in/deepak-prdp">
-<img src="https://img.shields.io/badge/-LinkedIn-0072b1?&style=for-the-badge&logo=linkedin&logoColor=white" />
-</a>
+For product managers, one of the most repetitive parts of the job is translating vague, emotional, or poorly worded requests into clear engineering tickets. This manual triage is slow, inconsistent, and prone to two failure modes:
 
-<details>
-<summary>More about me</summary>
+- **Under-specification** — tickets missing acceptance criteria, priority justification, or reproduction details, forcing engineers to chase down context
+- **Priority inflation** — urgent-sounding language ("ASAP", "URGENT", all caps) getting treated as high priority regardless of actual business impact
 
-- 👤 **Name:** Deepak Pradeep
-- 📍 **From:** Kerala, India
-- 💼 **Machine Learning Services Analyst II @ Sprinklr**
-- 🚀 Aspiring **AI Product Manager**
-- 🤖 Passionate about AI, LLMs, Product Strategy, and Customer Experience
-- 📈 Experienced in Product Lifecycle Management, Product Discovery, PRDs, KPI Development, Agile Delivery, and Stakeholder Management
-- 🌱 Currently exploring **Agentic AI**, **Generative AI**, **Product Strategy**, and **AI Product Management**
+## Solution
 
-</details>
+A system prompt + workflow that uses **Claude** to classify, structure, and prioritize raw requests, then creates the ticket directly in **Jira** via API (using the Atlassian MCP integration).
 
-<br>
+### What it does
 
----
+1. **Classifies** the request: Bug / Feature Request / Question / Spam-Not Actionable
+2. **Identifies the underlying need** — not just the literal wording
+3. **Splits bundled requests** into separate tickets if multiple issues are mixed together
+4. Writes a **clear, action-oriented title** (under 10 words)
+5. Writes a **2-3 sentence description** with context and impact
+6. Writes **3-5 testable acceptance criteria**
+7. Assigns **priority (P0-P3)** based on actual impact, not tone
+8. Assigns relevant **labels** (bug, feature, ux, performance, integration, documentation, customer-escalation)
+9. Creates the ticket **directly in Jira** via API
 
-# 🚀 What I Do
+### Key design decisions
 
-- Design AI-powered enterprise solutions for B2B SaaS customers
-- Translate customer feedback into product improvements
-- Write Product Requirement Documents (PRDs)
-- Drive Product Discovery and Feature Prioritization
-- Analyze KPIs and product performance metrics
-- Collaborate with engineering, data science, and enterprise customers
-- Build scalable LLM-powered sentiment analysis solutions
-- Improve customer experience through experimentation and data-driven decisions
+- **Never inflate priority based on urgent-sounding language alone.** Priority is scored on actual impact (blocks core functionality, revenue, security) and workaround availability — not on how the request is phrased.
+- **Ask ONE clarifying question when a field can't be filled confidently**, instead of guessing and producing a low-quality ticket.
+- **Preserve technical details exactly as given** (error messages, steps to reproduce) — no lossy paraphrasing.
+- **Auto-split bundled requests** so multi-issue messages don't become vague, catch-all tickets.
 
----
+## Example
 
-# 🛠 Knowledge & Skills
+**Input (raw Slack message):**
+> hey the export button on the dashboard just spins forever and nothing downloads, this is the third time this week, our client demo is tomorrow and I NEED this fixed ASAP!!
 
-<div align="left">
+**Output (structured Jira ticket):**
 
-<img src="https://img.shields.io/badge/Product_Management-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Product_Strategy-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Product_Roadmap-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Product_Discovery-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/PRD-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/User_Stories-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Feature_Prioritization-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Go_To_Market-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Product_Analytics-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/KPI_Development-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Data_Analysis-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/A_B_Testing-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Agile-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Sprint_Planning-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Stakeholder_Management-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Jira-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Confluence-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Power_BI-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Artificial_Intelligence-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/LLMs-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Prompt_Engineering-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Agentic_AI-000000?style=for-the-badge"/>
+| Field | Value |
+|---|---|
+| Classification | Bug |
+| Title | CSV Export Hangs Indefinitely on Large Datasets |
+| Priority | P1 — significant friction, recurring, no workaround (not P0 — urgency in tone doesn't override actual impact assessment) |
+| Labels | bug, performance |
 
-</div>
+See [`examples/example-1.md`](examples/example-1.md) for the full ticket output, and [`screenshots/`](screenshots/) for the actual Jira ticket created via this workflow.
 
----
+## Tech stack
 
-# 🏆 Certifications
+- **Claude** (Anthropic) — classification, reasoning, and ticket structuring
+- **Jira REST API** — ticket creation
+- **MCP (Model Context Protocol)** / Atlassian Rovo — connects Claude to Jira directly
 
-<div>
+## System prompt
 
-<img src="https://img.shields.io/badge/IBM-AI_Product_Manager-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Google-Data_Analytics_Professional-000000?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Lean_Six_Sigma-White_Belt-000000?style=for-the-badge"/>
+The full prompt used to drive this workflow is in [`system-prompt.md`](system-prompt.md).
 
-</div>
+## Author
 
----
-
-# 💼 Professional Experience
-
-## Sprinklr (2023 – Present)
-
-- Designed AI-powered sentiment analysis solutions for 60+ enterprise customers
-- Reduced model turnaround time by **90%** through automation
-- Partnered with enterprise customers during product discovery and onboarding
-- Gathered customer feedback and translated business requirements into product improvements
-- Built KPI dashboards and operational reporting
-- Reduced model retraining cycles from **4 weeks to 1 week**
-- Created PRDs, process documentation, and implementation guides for 300+ customers
-
-## Amazon (2021 – 2023)
-
-- Supported Alexa AI product lifecycle and product launches
-- Conducted User Acceptance Testing (UAT)
-- Improved customer satisfaction by reducing dissatisfaction by **40%**
-- Led annotation projects with **97% accuracy**
-- Increased team productivity by **28%**
-- Performed root cause analysis and continuous process improvements
-
----
-
-# 📂 Featured Projects
-
-| Project | Description |
-|----------|-------------|
-| **AI Sentiment Analysis Optimization** | Improved enterprise sentiment models using customer feedback and LLM-based evaluation. |
-| **Automated Evaluation Framework** | Reduced model validation turnaround time from 2 days to 2–3 hours through automation. |
-| **Voice of Customer Analytics** | Translated customer feedback into actionable product improvements that reduced recurring issues. |
-| **Product KPI Dashboard** | Built operational dashboards to monitor product performance and delivery metrics. |
-| **PRD Portfolio** *(Coming Soon)* | Collection of Product Requirement Documents and case studies. |
-| **Product Case Studies** *(Coming Soon)* | AI Product Management case studies covering discovery, prioritization, and roadmap planning. |
-
----
-
-# 📊 GitHub Goals
-
-📌 Sharing Product Management case studies
-
-📌 AI Product Management portfolio
-
-📌 Product Requirement Documents (PRDs)
-
-📌 Product Roadmaps
-
-📌 Product Strategy frameworks
-
-📌 AI experiments and prototypes
-
-📌 Product Analytics dashboards
-
----
-
-### 📫 Let's Connect
-
-- 💼 LinkedIn: https://www.linkedin.com/in/deepak-prdp
-- 📧 Email: dpkprdp@gmail.com
-
-⭐ *Always excited to discuss AI, Product Management, SaaS, and building products that solve real customer problems.*
+Deepak — [LinkedIn](https://linkedin.com/in/deepak-prdp)
