@@ -46,7 +46,15 @@ A system prompt + workflow that uses **Claude** to classify, structure, and prio
 | Priority | P1 — significant friction, recurring, no workaround (not P0 — urgency in tone doesn't override actual impact assessment) |
 | Labels | bug, performance |
 
-See [`examples/example-1.md`](examples/example-1.md) for the full ticket output, and [`screenshots/`](screenshots/) for the actual Jira ticket created via this workflow.
+See [`example-1.md`](example-1.md) for the full ticket output, and the screenshots below for the actual before/after.
+
+**Before — raw input:**
+
+![Raw Slack message input](raw-input.png)
+
+**After — structured Jira ticket:**
+
+![Structured Jira ticket](jira-ticket.png)
 
 ## Tech stack
 
@@ -56,7 +64,7 @@ See [`examples/example-1.md`](examples/example-1.md) for the full ticket output,
 
 ## System prompt
 
-The full prompt used to drive this workflow is in [`system-prompt.md`](system-prompt.md).
+The full prompt used to drive this workflow is in [`system-prompt.md`](system-prompt.md) (in this repo).
 
 ## Author
 
